@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask Hospilot</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --ink: #14231f;
+      --line: #d5e0dc;
+      --accent: #0f766e;
+      --panel: #ffffff;
+      --muted: #5b6b66;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, #d9efe9 0%, transparent 40%),
+        radial-gradient(circle at 90% 10%, #e8f0ff 0%, transparent 35%),
+        var(--bg);
+      color: var(--ink); min-height: 100vh;
+    }
+    main { max-width: 860px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    form {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    input {
+      flex: 1 1 320px; padding: 12px 14px; border: 1px solid var(--line);
+      border-radius: 10px; font: inherit; background: var(--panel);
+    }
+    button {
+      padding: 12px 18px; border: 0; border-radius: 10px;
+      background: var(--accent); color: #fff; font: inherit; font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 14px; padding: 16px 18px; margin-top: 14px;
+    }
+    .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin: 0 0 10px; }
+    .answer { white-space: pre-wrap; line-height: 1.5; }
+    pre {
+      margin: 0; overflow: auto; background: #0b1f1c; color: #d7fff4;
+      padding: 12px; border-radius: 10px; font-size: 12px;
+    }
+    .hint { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ask Hospilot</h1>
+    <p class="sub">Plain-English hospital questions → grounded SQL answers (Ajyendu).</p>
+    <form id="ask-form">
+      <input id="q" placeholder="How many ICU beds are available right now?" required />
+      <button type="submit" id="go">Ask</button>
+    </form>
+    <p class="hint">Try: ward occupancy, short-staffed areas, or something the schema can’t answer (e.g. patient satisfaction).</p>
+
+    <div class="panel">
+      <h2>Answer</h2>
+      <div class="answer" id="answer">Ask a question to begin.</div>
+    </div>
+    <div class="panel">
+      <h2>SQL reasoning</h2>
+      <pre id="sql">—</pre>
+    </div>
+    <div class="panel">
+      <h2>Retrieved rows</h2>
+      <pre id="rows">—</pre>
+    </div>
+  </main>
+  <script>
+    const form = document.getElementById("ask-form");
+    const btn = document.getElementById("go");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const question = document.getElementById("q").value.trim();
+      btn.disabled = true;
+      document.getElementById("answer").textContent = "Thinking…";
+      try {
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Request failed");
+        document.getElementById("answer").textContent = data.answer || "(no answer)";
+        document.getElementById("sql").textContent = data.sql || "(none — refused or unavailable)";
+        document.getElementById("rows").textContent = JSON.stringify(data.rows || [], null, 2);
+      } catch (err) {
+        document.getElementById("answer").textContent = err.message || String(err);
+        document.getElementById("sql").textContent = "—";
+        document.getElementById("rows").textContent = "—";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

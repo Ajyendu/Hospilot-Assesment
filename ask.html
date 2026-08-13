@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Hospilot — Local Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0f141b; --panel:#171d27; --ink:#e8eef6; --muted:#9aa8b8; --line:#243041; --accent:#7aa2f7; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; font-family: "DM Sans", sans-serif; color: var(--ink);
+      background: radial-gradient(800px 400px at 20% 0%, rgba(91,141,239,.14), transparent 50%), var(--bg);
+      display: grid; place-items: center; padding: 24px;
+    }
+    .card {
+      width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line);
+      border-radius: 18px; padding: 28px 24px; box-shadow: 0 16px 40px rgba(0,0,0,.25);
+    }
+    h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 26px; margin-bottom: 8px; }
+    p { color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
+    pre {
+      background: #10161f; border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; overflow: auto; font-size: 12px; line-height: 1.45; color: #d7e0ea;
+    }
+    a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .row { margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Ask Hospilot (Part 2)</h1>
+    <p>This SQL Q&amp;A service uses SQLite + Gemini and runs locally. The Vercel deploy covers Part 1 (widget). To try Ask Hospilot:</p>
+    <pre>cd rag
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # add GEMINI_API_KEY
+python data/seed.py
+uvicorn app:app --reload --port 8000</pre>
+    <p>Then open <a href="http://localhost:8000">http://localhost:8000</a></p>
+    <div class="row">
+      <a href="/">← Back to hub</a>
+      <a href="/dashboard">Open widget →</a>
+    </div>
+  </main>
+</body>
+</html>
